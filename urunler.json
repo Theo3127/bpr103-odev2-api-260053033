@@ -1,0 +1,146 @@
+[
+  {
+    "id": 1,
+    "ad": "Çay",
+    "kategori": "kahve",
+    "fiyat": 30,
+    "aciklama": "Sıcak demleme çay",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 2,
+    "ad": "Türk kahvesi",
+    "kategori": "kahve",
+    "fiyat": 75,
+    "aciklama": "Geleneksel Türk kahvesi",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 3,
+    "ad": "Latte",
+    "kategori": "kahve",
+    "fiyat": 110,
+    "aciklama": "Espresso ve süt",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 4,
+    "ad": "Filtre kahve",
+    "kategori": "kahve",
+    "fiyat": 90,
+    "aciklama": "Taze çekilmiş kahve",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 5,
+    "ad": "Limonata",
+    "kategori": "soguk-icecek",
+    "fiyat": 85,
+    "aciklama": "Ev yapımı taze limonata",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 6,
+    "ad": "Buzlu latte",
+    "kategori": "soguk-icecek",
+    "fiyat": 120,
+    "aciklama": "Buz, espresso ve süt",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 7,
+    "ad": "Portakal suyu",
+    "kategori": "soguk-icecek",
+    "fiyat": 95,
+    "aciklama": "Taze sıkılmış portakal",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 8,
+    "ad": "Meyveli soda",
+    "kategori": "soguk-icecek",
+    "fiyat": 60,
+    "aciklama": "Maden suyu ve meyve",
+    "vejetaryen": true,
+    "stokta": false
+  },
+  {
+    "id": 9,
+    "ad": "Cheesecake",
+    "kategori": "tatli",
+    "fiyat": 145,
+    "aciklama": "Limonlu kremalı pasta",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 10,
+    "ad": "Brownie",
+    "kategori": "tatli",
+    "fiyat": 130,
+    "aciklama": "Yoğun çikolata ve krema",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 11,
+    "ad": "Magnolia",
+    "kategori": "tatli",
+    "fiyat": 140,
+    "aciklama": "Çilekli sütlü tatlı",
+    "vejetaryen": true,
+    "stokta": false
+  },
+  {
+    "id": 12,
+    "ad": "Dondurma",
+    "kategori": "tatli",
+    "fiyat": 100,
+    "aciklama": "Üç top mevsimlik dondurma",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 13,
+    "ad": "Kaşarlı tost",
+    "kategori": "atistirmalik",
+    "fiyat": 125,
+    "aciklama": "Kaşar peynirli sıcak tost",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 14,
+    "ad": "Tavuklu sandviç",
+    "kategori": "atistirmalik",
+    "fiyat": 165,
+    "aciklama": "Izgara tavuk ve yeşillik",
+    "vejetaryen": false,
+    "stokta": true
+  },
+  {
+    "id": 15,
+    "ad": "Patates kızartması",
+    "kategori": "atistirmalik",
+    "fiyat": 105,
+    "aciklama": "Çıtır patates",
+    "vejetaryen": true,
+    "stokta": true
+  },
+  {
+    "id": 16,
+    "ad": "Karışık tost",
+    "kategori": "atistirmalik",
+    "fiyat": 150,
+    "aciklama": "Sucuk ve kaşarlı tost",
+    "vejetaryen": false,
+    "stokta": true
+  }
+]
