@@ -1,0 +1,61 @@
+import express from "express";
+import { urunleriOku, urunleriYaz, siparisleriOku, siparisleriYaz } from "./depo.js";
+import { KATEGORILER, DURUMLAR, urunDenetle, siparisDenetle } from "./denetim.js";
+
+import { filtreHatasi, urunleriFiltrele } from "./filtre.js";
+
+const app = express();
+app.use(express.json());
+const hata = (res, kod, mesaj) => res.status(kod).json({ hata: mesaj });
+const denetimHatasi = (res, ayrintilar) =>
+  res.status(400).json({ hata: "Gönderilen bilgiler geçersiz.", ayrintilar });
+const yeniId = liste => Math.max(0, ...liste.map(kayit => kayit.id)) + 1;
+
+function idBul(req, res, liste) {
+  const id = Number(req.params.id);
+  if (!/^\d+$/.test(req.params.id) || !Number.isSafeInteger(id) || id < 1) {
+    hata(res, 400, "Geçerli bir sayı olan id gönderilmeli.");
+    return null;
+  }
+  const kayit = liste.find(k => k.id === id);
+  if (!kayit) hata(res, 404, "Kayıt bulunamadı.");
+  return kayit;
+}
+
+app.get("/", (req, res) => res.json({
+  ad: "Kılıç Beach Café API",
+  yollar: ["GET /api/urunler", "GET /api/urunler/istatistik", "GET /api/urunler/:id"]
+}));
+
+app.get("/api/urunler", async (req, res) => {
+  const mesaj = filtreHatasi(req.query);
+  if (mesaj) return hata(res, 400, mesaj);
+  res.json(urunleriFiltrele(await urunleriOku(), req.query));
+});
+
+app.get("/api/urunler/istatistik", async (req, res) => {
+  const urunler = await urunleriOku();
+  const kategoriler = {};
+  for (const kategori of KATEGORILER) kategoriler[kategori] = 0;
+  for (const urun of urunler) kategoriler[urun.kategori]++;
+  res.json({
+    urunSayisi: urunler.length,
+    ortalamaFiyat: urunler.length ? Math.round(urunler.reduce((t, u) => t + u.fiyat, 0) / urunler.length) : 0,
+    stoktaOlmayan: urunler.filter(u => !u.stokta).length,
+    kategoriler
+  });
+});
+
+app.get("/api/urunler/:id", async (req, res) => {
+  const urun = idBul(req, res, await urunleriOku());
+  if (urun) res.json(urun);
+});
+
+app.use((req, res) => hata(res, 404, "Adres bulunamadı."));
+app.use((err, req, res, next) => {
+  if (err.type === "entity.parse.failed") return hata(res, 400, "Geçersiz JSON gövdesi.");
+  console.error(err);
+  hata(res, 500, "Beklenmeyen bir sunucu hatası oluştu.");
+});
+const port = process.env.PORT || 3000;
+app.listen(port, () => console.log("Kılıç Beach Café API: " + port));
