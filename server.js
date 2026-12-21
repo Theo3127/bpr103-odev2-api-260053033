@@ -1,10 +1,12 @@
 import express from "express";
+import cors from "cors";
 import { urunleriOku, urunleriYaz, siparisleriOku, siparisleriYaz } from "./depo.js";
 import { KATEGORILER, DURUMLAR, urunDenetle, siparisDenetle } from "./denetim.js";
 
 import { filtreHatasi, urunleriFiltrele } from "./filtre.js";
 
 const app = express();
+app.use(cors({ origin: ["https://theo3127.github.io", "http://localhost:5173"] }));
 app.use(express.json());
 const hata = (res, kod, mesaj) => res.status(kod).json({ hata: mesaj });
 const denetimHatasi = (res, ayrintilar) =>
@@ -24,7 +26,10 @@ function idBul(req, res, liste) {
 
 app.get("/", (req, res) => res.json({
   ad: "Kılıç Beach Café API",
-  yollar: ["GET /api/urunler", "GET /api/urunler/istatistik", "GET /api/urunler/:id", "POST /api/urunler", "PUT /api/urunler/:id", "DELETE /api/urunler/:id", "GET /api/siparisler", "GET /api/siparisler/:id", "POST /api/siparisler", "PUT /api/siparisler/:id", "DELETE /api/siparisler/:id"]
+  yollar: ["GET /api/urunler", "GET /api/urunler/istatistik", "GET /api/urunler/:id",
+    "POST /api/urunler", "PUT /api/urunler/:id", "DELETE /api/urunler/:id",
+    "GET /api/siparisler", "GET /api/siparisler/:id", "POST /api/siparisler",
+    "PUT /api/siparisler/:id", "DELETE /api/siparisler/:id"]
 }));
 
 app.get("/api/urunler", async (req, res) => {
