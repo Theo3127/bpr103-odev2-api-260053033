@@ -24,7 +24,7 @@ function idBul(req, res, liste) {
 
 app.get("/", (req, res) => res.json({
   ad: "Kılıç Beach Café API",
-  yollar: ["GET /api/urunler", "GET /api/urunler/istatistik", "GET /api/urunler/:id", "POST /api/urunler", "PUT /api/urunler/:id", "DELETE /api/urunler/:id"]
+  yollar: ["GET /api/urunler", "GET /api/urunler/istatistik", "GET /api/urunler/:id", "POST /api/urunler", "PUT /api/urunler/:id", "DELETE /api/urunler/:id", "GET /api/siparisler", "GET /api/siparisler/:id", "POST /api/siparisler", "PUT /api/siparisler/:id", "DELETE /api/siparisler/:id"]
 }));
 
 app.get("/api/urunler", async (req, res) => {
@@ -93,6 +93,62 @@ app.delete("/api/urunler/:id", siraliYaz(async (req, res) => {
   const urun = idBul(req, res, liste);
   if (!urun) return;
   await urunleriYaz(liste.filter(u => u.id !== urun.id));
+  res.status(204).end();
+}));
+
+app.get("/api/siparisler", async (req, res) => {
+  const { durum } = req.query;
+  if (durum !== undefined && !DURUMLAR.includes(durum))
+    return hata(res, 400, "Geçersiz sipariş durumu.");
+  let liste = [...await siparisleriOku()];
+  if (durum) liste = liste.filter(s => s.durum === durum);
+  res.json(liste.sort((a, b) => b.id - a.id));
+});
+
+app.get("/api/siparisler/:id", async (req, res) => {
+  const siparis = idBul(req, res, await siparisleriOku());
+  if (siparis) res.json(siparis);
+});
+
+app.post("/api/siparisler", siraliYaz(async (req, res) => {
+  const { body: govde = {} } = req;
+  const urunler = await urunleriOku();
+  const hatalar = siparisDenetle(govde, urunler);
+  if (hatalar.length) return denetimHatasi(res, hatalar);
+  const liste = await siparisleriOku();
+  const kalemler = govde.kalemler.map(kalem => {
+    const urun = urunler.find(u => u.id === kalem.urunId);
+    return { urunId: urun.id, ad: urun.ad, adet: kalem.adet, birimFiyat: urun.fiyat,
+      araToplam: urun.fiyat * kalem.adet };
+  });
+  const siparis = {
+    id: yeniId(liste), masaNo: govde.masaNo, kalemler,
+    toplam: kalemler.reduce((t, k) => t + k.araToplam, 0),
+    durum: "hazirlaniyor", olusturmaTarihi: new Date().toISOString()
+  };
+  await siparisleriYaz([...liste, siparis]);
+  res.status(201).json(siparis);
+}));
+
+app.put("/api/siparisler/:id", siraliYaz(async (req, res) => {
+  const liste = await siparisleriOku();
+  const siparis = idBul(req, res, liste);
+  if (!siparis) return;
+  const { body: govde = {} } = req;
+  const sonraki = DURUMLAR[DURUMLAR.indexOf(siparis.durum) + 1];
+  if (!sonraki) return hata(res, 400, "Teslim edilmiş bir sipariş değiştirilemez.");
+  if (govde?.durum !== sonraki) return hata(res, 400, "Sipariş yalnızca bir sonraki duruma geçebilir.");
+  const guncel = { ...siparis, durum: sonraki };
+  await siparisleriYaz(liste.map(s => s.id === siparis.id ? guncel : s));
+  res.json(guncel);
+}));
+
+app.delete("/api/siparisler/:id", siraliYaz(async (req, res) => {
+  const liste = await siparisleriOku();
+  const siparis = idBul(req, res, liste);
+  if (!siparis) return;
+  if (siparis.durum !== "hazirlaniyor") return hata(res, 400, "Hazırlanmış bir sipariş iptal edilemez.");
+  await siparisleriYaz(liste.filter(s => s.id !== siparis.id));
   res.status(204).end();
 }));
 
