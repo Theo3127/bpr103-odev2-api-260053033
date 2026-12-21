@@ -24,7 +24,7 @@ function idBul(req, res, liste) {
 
 app.get("/", (req, res) => res.json({
   ad: "Kılıç Beach Café API",
-  yollar: ["GET /api/urunler", "GET /api/urunler/istatistik", "GET /api/urunler/:id"]
+  yollar: ["GET /api/urunler", "GET /api/urunler/istatistik", "GET /api/urunler/:id", "POST /api/urunler", "PUT /api/urunler/:id", "DELETE /api/urunler/:id"]
 }));
 
 app.get("/api/urunler", async (req, res) => {
@@ -50,6 +50,51 @@ app.get("/api/urunler/:id", async (req, res) => {
   const urun = idBul(req, res, await urunleriOku());
   if (urun) res.json(urun);
 });
+
+function urunOlustur(id, govde) {
+  const { ad, kategori, fiyat, aciklama, vejetaryen, stokta } = govde;
+  return { id, ad: ad.trim(), kategori, fiyat, aciklama, vejetaryen, stokta };
+}
+
+// Aynı anda gelen yazma işlemlerinin birbirinin verisini ezmesini önler.
+let yazmaSirasi = Promise.resolve();
+function siraliYaz(islem) {
+  return (req, res, next) => {
+    const sonuc = yazmaSirasi.then(() => islem(req, res));
+    yazmaSirasi = sonuc.catch(() => {});
+    return sonuc.catch(next);
+  };
+}
+
+app.post("/api/urunler", siraliYaz(async (req, res) => {
+  const { body: govde = {} } = req;
+  const hatalar = urunDenetle(govde);
+  if (hatalar.length) return denetimHatasi(res, hatalar);
+  const liste = await urunleriOku();
+  const urun = urunOlustur(yeniId(liste), govde);
+  await urunleriYaz([...liste, urun]);
+  res.status(201).json(urun);
+}));
+
+app.put("/api/urunler/:id", siraliYaz(async (req, res) => {
+  const liste = await urunleriOku();
+  const eski = idBul(req, res, liste);
+  if (!eski) return;
+  const { body: govde = {} } = req;
+  const hatalar = urunDenetle(govde);
+  if (hatalar.length) return denetimHatasi(res, hatalar);
+  const urun = urunOlustur(eski.id, govde);
+  await urunleriYaz(liste.map(u => u.id === eski.id ? urun : u));
+  res.json(urun);
+}));
+
+app.delete("/api/urunler/:id", siraliYaz(async (req, res) => {
+  const liste = await urunleriOku();
+  const urun = idBul(req, res, liste);
+  if (!urun) return;
+  await urunleriYaz(liste.filter(u => u.id !== urun.id));
+  res.status(204).end();
+}));
 
 app.use((req, res) => hata(res, 404, "Adres bulunamadı."));
 app.use((err, req, res, next) => {
