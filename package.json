@@ -2,10 +2,12 @@
   "name": "bpr103-odev2-api-260053033",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
     "dev": "node --watch server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test",
+    "test:http": "node http-kontrol.mjs"
   },
   "keywords": [],
   "author": "",
