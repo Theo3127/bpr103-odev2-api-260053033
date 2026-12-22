@@ -10,7 +10,7 @@ const kaynak = fileURLToPath(new URL("./", import.meta.url));
 const dizin = await mkdtemp(join(tmpdir(), "kilic-api-"));
 let sunucu;
 try {
-  for (const dosya of ["package.json", "server.js", "depo.js", "denetim.js", "filtre.js", "urunler.json", "siparisler.json"]) {
+  for (const dosya of ["package.json", "server.js", "depo.js", "denetim.js", "filtre.js", "siparis.js", "urunler.json", "siparisler.json"]) {
     await copyFile(join(kaynak, dosya), join(dizin, dosya));
   }
   await symlink(join(kaynak, "node_modules"), join(dizin, "node_modules"), "junction");
@@ -50,6 +50,23 @@ try {
   await istek("/api/siparisler/" + s.id, 200);
   await istek("/api/siparisler/" + s.id, 400, "PUT", { durum: "teslim-edildi" });
   await istek("/api/siparisler/" + s.id, 204, "DELETE");
+  // Ürün değişiklikleri yalnızca geçici test dizininde kalır.
+  const onceki = (await istek("/api/siparisler", 201, "POST", { masaNo: 7, kalemler: [{ urunId: 1, adet: 2 }] })).veri;
+  await istek("/api/urunler/1", 200, "PUT", { ...menu[0], fiyat: 99, stokta: false });
+  const red = (await istek("/api/siparisler", 400, "POST", { masaNo: 7, kalemler: [{ urunId: 1, adet: 1 }] })).veri;
+  assert.match(red.ayrintilar[0], /stokta yok/);
+  await istek("/api/urunler/1", 204, "DELETE");
+  const kayit = (await istek("/api/siparisler/" + onceki.id, 200)).veri;
+  assert.equal(kayit.toplam, onceki.toplam);
+  assert.deepEqual(kayit.kalemler, onceki.kalemler);
+  await istek("/api/siparisler/" + onceki.id, 400, "PUT", { durum: "teslim-edildi" });
+  await istek("/api/siparisler/" + onceki.id, 200, "PUT", { durum: "hazir" });
+  await istek("/api/siparisler/" + onceki.id, 400, "DELETE");
+  await istek("/api/siparisler/" + onceki.id, 400, "PUT", { durum: "hazirlaniyor" });
+  await istek("/api/siparisler/" + onceki.id, 200, "PUT", { durum: "teslim-edildi" });
+  await istek("/api/siparisler/" + onceki.id, 400, "PUT", { durum: "hazir" });
+  await istek("/api/siparisler/" + onceki.id, 400, "DELETE");
+  await istek("/api/tanimsiz", 404);
   console.log("HTTP kontrolleri başarılı. Asıl JSON dosyaları değiştirilmedi.");
 } finally {
   if (sunucu && sunucu.exitCode === null && sunucu.signalCode === null) {
