@@ -11,8 +11,8 @@
 - Program: Bilgisayar Programcılığı
 - GitHub Kullanıcı Adı: Theo3127
 - GitHub Repo Linki: https://github.com/Theo3127/bpr103-odev2-api-260053033, https://github.com/Theo3127/bpr103-odev2-web-260053033
-- Yayın Adresi (Ön Yüz): https://theo3127.github.io/bpr103-odev2-web-260053033/ (hedef adres; canlı yayın doğrulanmadı)
-- API Adresi: http://localhost:3000 (yerel; Render yayın adresi doğrulanmadı)
+- Yayın Adresi (Ön Yüz): https://theo3127.github.io/bpr103-odev2-web-260053033/
+- API Adresi: https://bpr103-odev2-api-260053033.onrender.com
 
 ## Kılıç Beach Café API
 
@@ -101,3 +101,10 @@ Render'da Node web service, build: `npm ci`, start: `npm start`, sağlık kontro
 
 **Yapay zekâ kullanımı:** ChatGPT kod geliştirme ve yerel testlerde kullanıldı. Öğrenci kodu anlamalı, kendi katkısını eklemeli ve raporunu doğrulamalıdır.
 
+
+### Yerel fetch ekran görüntüleri
+
+- [Okuma yolları](ekran-goruntuleri/01-okuma.png)
+- [Ürün yazma yolları](ekran-goruntuleri/02-urun-yazma.png)
+- [400 ve 404 cevapları](ekran-goruntuleri/03-hatali-istekler.png)
+- [Sipariş ve durum geçişi](ekran-goruntuleri/04-siparis-ve-gecis.png)
