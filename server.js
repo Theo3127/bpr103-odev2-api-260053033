@@ -4,6 +4,7 @@ import { urunleriOku, urunleriYaz, siparisleriOku, siparisleriYaz } from "./depo
 import { KATEGORILER, DURUMLAR, urunDenetle, siparisDenetle } from "./denetim.js";
 
 import { filtreHatasi, urunleriFiltrele } from "./filtre.js";
+import { siparisOlustur, durumGecisHatasi, iptalHatasi } from "./siparis.js";
 
 const app = express();
 app.use(cors({ origin: ["https://theo3127.github.io", "http://localhost:5173"] }));
@@ -121,16 +122,7 @@ app.post("/api/siparisler", siraliYaz(async (req, res) => {
   const hatalar = siparisDenetle(govde, urunler);
   if (hatalar.length) return denetimHatasi(res, hatalar);
   const liste = await siparisleriOku();
-  const kalemler = govde.kalemler.map(kalem => {
-    const urun = urunler.find(u => u.id === kalem.urunId);
-    return { urunId: urun.id, ad: urun.ad, adet: kalem.adet, birimFiyat: urun.fiyat,
-      araToplam: urun.fiyat * kalem.adet };
-  });
-  const siparis = {
-    id: yeniId(liste), masaNo: govde.masaNo, kalemler,
-    toplam: kalemler.reduce((t, k) => t + k.araToplam, 0),
-    durum: "hazirlaniyor", olusturmaTarihi: new Date().toISOString()
-  };
+  const siparis = siparisOlustur(yeniId(liste), govde, urunler);
   await siparisleriYaz([...liste, siparis]);
   res.status(201).json(siparis);
 }));
@@ -140,10 +132,9 @@ app.put("/api/siparisler/:id", siraliYaz(async (req, res) => {
   const siparis = idBul(req, res, liste);
   if (!siparis) return;
   const { body: govde = {} } = req;
-  const sonraki = DURUMLAR[DURUMLAR.indexOf(siparis.durum) + 1];
-  if (!sonraki) return hata(res, 400, "Teslim edilmiş bir sipariş değiştirilemez.");
-  if (govde?.durum !== sonraki) return hata(res, 400, "Sipariş yalnızca bir sonraki duruma geçebilir.");
-  const guncel = { ...siparis, durum: sonraki };
+  const mesaj = durumGecisHatasi(siparis.durum, govde?.durum);
+  if (mesaj) return hata(res, 400, mesaj);
+  const guncel = { ...siparis, durum: govde.durum };
   await siparisleriYaz(liste.map(s => s.id === siparis.id ? guncel : s));
   res.json(guncel);
 }));
@@ -152,7 +143,8 @@ app.delete("/api/siparisler/:id", siraliYaz(async (req, res) => {
   const liste = await siparisleriOku();
   const siparis = idBul(req, res, liste);
   if (!siparis) return;
-  if (siparis.durum !== "hazirlaniyor") return hata(res, 400, "Hazırlanmış bir sipariş iptal edilemez.");
+  const mesaj = iptalHatasi(siparis.durum);
+  if (mesaj) return hata(res, 400, mesaj);
   await siparisleriYaz(liste.filter(s => s.id !== siparis.id));
   res.status(204).end();
 }));
